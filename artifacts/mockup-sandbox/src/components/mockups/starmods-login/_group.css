@@ -1,0 +1,354 @@
+/* StarMods Login — Cyberpunk Glassmorphism Theme */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap');
+
+.sm-root {
+  font-family: 'Rajdhani', 'Share Tech Mono', system-ui, sans-serif;
+}
+
+/* ── CARD ── */
+.sm-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 2.5rem 2rem 2rem;
+  border-radius: 1.25rem;
+  background: rgba(10, 4, 30, 0.72);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(6, 182, 212, 0.08),
+    0 8px 40px rgba(139, 92, 246, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.sm-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(139,92,246,0.06) 0%, rgba(6,182,212,0.04) 100%);
+  pointer-events: none;
+}
+
+/* Top neon accent line */
+.sm-card-top-line {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #a855f7, #22d3ee, transparent);
+  border-radius: 1px;
+  opacity: 0.9;
+}
+
+/* ── LOGO ── */
+.sm-logo-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1.5px solid rgba(139, 92, 246, 0.4);
+  box-shadow:
+    0 0 20px rgba(139, 92, 246, 0.25),
+    0 0 40px rgba(139, 92, 246, 0.1),
+    inset 0 0 12px rgba(139, 92, 246, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sm-brand-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, #a855f7 0%, #22d3ee 60%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+  text-shadow: none;
+}
+
+.sm-brand-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.28em;
+  color: rgba(6, 182, 212, 0.7);
+  margin-top: 0.2rem;
+}
+
+/* ── DIVIDER ── */
+.sm-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(139,92,246,0.35) 30%, rgba(6,182,212,0.35) 70%, transparent);
+}
+
+.sm-welcome {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: rgba(180, 160, 220, 0.75);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ── LABELS ── */
+.sm-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: rgba(139, 92, 246, 0.8);
+  text-transform: uppercase;
+}
+
+/* ── INPUT WRAPPER ── */
+.sm-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(5, 2, 20, 0.55);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.85rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sm-input-wrap:hover {
+  border-color: rgba(139, 92, 246, 0.42);
+}
+
+.sm-input-focused {
+  border-color: rgba(139, 92, 246, 0.65) !important;
+  box-shadow:
+    0 0 0 2px rgba(139, 92, 246, 0.12),
+    0 0 14px rgba(139, 92, 246, 0.15),
+    inset 0 0 8px rgba(139, 92, 246, 0.04);
+}
+
+.sm-input-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: rgba(139, 92, 246, 0.6);
+}
+
+.sm-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(220, 200, 255, 0.92);
+  min-width: 0;
+}
+
+.sm-input::placeholder {
+  color: rgba(139, 92, 246, 0.3);
+  font-weight: 400;
+}
+
+.sm-eye-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(139, 92, 246, 0.5);
+  padding: 0;
+  line-height: 0;
+  transition: color 0.2s;
+}
+
+.sm-eye-btn:hover {
+  color: rgba(139, 92, 246, 0.9);
+}
+
+/* ── FORGOT ── */
+.sm-forgot {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: rgba(6, 182, 212, 0.55);
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.sm-forgot:hover {
+  color: rgba(6, 182, 212, 0.9);
+}
+
+/* ── PRIMARY BUTTON ── */
+.sm-btn-primary {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.55rem;
+  border: none;
+  cursor: pointer;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #fff;
+  background: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
+  box-shadow:
+    0 0 18px rgba(139, 92, 246, 0.4),
+    0 0 40px rgba(139, 92, 246, 0.15),
+    0 2px 6px rgba(0,0,0,0.4);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, transform 0.15s ease;
+}
+
+.sm-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.sm-btn-primary:hover:not(:disabled) {
+  box-shadow:
+    0 0 28px rgba(139, 92, 246, 0.6),
+    0 0 60px rgba(139, 92, 246, 0.2),
+    0 2px 8px rgba(0,0,0,0.4);
+  transform: translateY(-1px);
+}
+
+.sm-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.sm-btn-loading {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* ── SPINNER ── */
+.sm-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: sm-spin 0.75s linear infinite;
+}
+
+@keyframes sm-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── OR ROW ── */
+.sm-or-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.sm-or-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(139, 92, 246, 0.18);
+}
+
+.sm-or-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: rgba(139, 92, 246, 0.45);
+  white-space: nowrap;
+}
+
+/* ── SOCIAL BUTTONS ── */
+.sm-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(15, 8, 40, 0.6);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(200, 180, 240, 0.75);
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.sm-social-btn:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.1);
+  color: rgba(220, 200, 255, 1);
+}
+
+/* ── REGISTER ── */
+.sm-register-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem;
+  color: rgba(160, 140, 200, 0.6);
+  text-align: center;
+}
+
+.sm-register-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(6, 182, 212, 0.85);
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.sm-register-link:hover {
+  color: #22d3ee;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── STATUS BAR ── */
+.sm-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: rgba(6, 182, 212, 0.38);
+  text-transform: uppercase;
+}
+
+.sm-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+  animation: sm-pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes sm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.sm-status-sep {
+  opacity: 0.3;
+}
