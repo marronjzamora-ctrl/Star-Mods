@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "StarMods — Plataforma de Licencias"
+version = "1.0.0"
+id = "artifacts/starmods"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24836
+
+[services.development]
+run = "pnpm --filter @workspace/starmods run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/starmods", "run", "build" ]
+publicDir = "artifacts/starmods/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24836"
+BASE_PATH = "/"

@@ -21,7 +21,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── starmods/           # StarMods premium license platform (React + Vite)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
@@ -49,6 +50,31 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
 ## Packages
+
+### `artifacts/starmods` (`@workspace/starmods`)
+
+StarMods — Premium Cyberpunk-styled digital license sales platform. Built with React + Vite + Wouter.
+
+**Design**: Glassmorphism + cyberpunk — deep space background, purple (#a855f7), cyan (#22d3ee), pink (#ec4899), gold (#facc15) neon accents. Fonts: Orbitron (headings), Rajdhani (body), Share Tech Mono (labels/code).
+
+**Pages**:
+- `/login` — Login screen with star particles, glass card, social login buttons
+- `/dashboard` — Stats, activity feed, VIP plan info, quick actions
+- `/productos` — Product catalog with filters, categories, purchase modal
+- `/mis-compras` — Purchase history with license keys, copy-to-clipboard, detail modal
+- `/tutoriales` — YouTube tutorial cards, VIP lock system, category filters
+- `/metodos-pago` — Payment methods (national + international)
+- `/redes-sociales` — Social media community links
+- `/admin/productos` — Admin CRUD for products with security validation badges
+- `/admin/tutoriales` — Admin CRUD for tutorials with YouTube URL regex validation
+
+**Auth**: Demo auth context. Users: `operador@starmods.io` / `123456` (VIP user), `admin@starmods.io` / `admin123` (admin).
+
+**Key files**:
+- `src/lib/auth.tsx` — Auth context + demo users
+- `src/starmods.css` — Complete design system (glass cards, badges, buttons, tables, modals)
+- `src/components/Layout.tsx` — Sidebar nav + topbar shell
+- `src/components/StarField.tsx` — Canvas star particle animation
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 
