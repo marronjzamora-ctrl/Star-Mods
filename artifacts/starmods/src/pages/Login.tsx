@@ -83,26 +83,60 @@ function GoogleSignInButton({ onError }: { onError: (msg: string) => void }) {
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const HAS_GOOGLE = !!GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "not-configured";
 
+function validatePassword(p: string) {
+  if (p.length < 6) return "Mínimo 6 caracteres";
+  return "";
+}
+
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const [, navigate] = useLocation();
+  const [mode, setMode] = useState<"login" | "register">("login");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
   const [year] = useState(new Date().getFullYear());
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const resetFields = () => { setEmail(""); setPassword(""); setName(""); setConfirm(""); setError(""); setSuccess(""); };
+
+  const switchMode = (m: "login" | "register") => { setMode(m); resetFields(); };
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) { setError("El correo es requerido"); return; }
     if (!password) { setError("La contraseña es requerida"); return; }
     setError(""); setLoading(true);
-    const ok = await login(email, password);
+    const result = await login(email, password);
     setLoading(false);
-    if (ok) navigate("/dashboard");
-    else setError("Credenciales inválidas. Intenta nuevamente.");
+    if (result === "ok") navigate("/dashboard");
+    else if (result === "not_found") setError("No existe una cuenta con ese correo. ¿Quieres registrarte?");
+    else setError("Contraseña incorrecta. Intenta nuevamente.");
   };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) { setError("El nombre es requerido"); return; }
+    if (!email.trim()) { setError("El correo es requerido"); return; }
+    const passErr = validatePassword(password);
+    if (passErr) { setError(passErr); return; }
+    if (password !== confirm) { setError("Las contraseñas no coinciden"); return; }
+    setError(""); setLoading(true);
+    const result = await register(name, email, password);
+    setLoading(false);
+    if (result === "ok") navigate("/dashboard");
+    else setError("Ya existe una cuenta con ese correo. Inicia sesión.");
+  };
+
+  const inputStyle = (hasError: boolean) => ({
+    ...(hasError ? {} : {}),
+  });
 
   return (
     <div style={{
@@ -116,6 +150,7 @@ export default function LoginPage() {
       <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 2, backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)" }} />
 
       <div style={{ position: "relative", zIndex: 10, width: "100%", maxWidth: 420, padding: "0 1rem" }}>
+        {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "0.7rem" }}>
             <svg width="44" height="44" viewBox="0 0 42 42" fill="none">
@@ -128,33 +163,40 @@ export default function LoginPage() {
                 </linearGradient>
               </defs>
             </svg>
-            <span style={{
-              fontFamily: "'Orbitron', monospace", fontSize: "1.6rem", fontWeight: 900, letterSpacing: "0.1em",
-              background: "linear-gradient(90deg, #a855f7, #22d3ee)", WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent", backgroundClip: "text"
-            }}>STARMODS</span>
+            <span style={{ fontFamily: "'Orbitron', monospace", fontSize: "1.6rem", fontWeight: 900, letterSpacing: "0.1em", background: "linear-gradient(90deg, #a855f7, #22d3ee)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>STARMODS</span>
           </div>
           <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.62rem", letterSpacing: "0.22em", color: "rgba(6,182,212,0.5)", marginTop: "0.4rem" }}>
             PLATAFORMA PREMIUM DE LICENCIAS
           </div>
         </div>
 
-        <div style={{
-          background: "rgba(10,4,30,0.82)", border: "1px solid rgba(139,92,246,0.28)",
-          borderRadius: "1.2rem", padding: "2.2rem", backdropFilter: "blur(20px)",
-          boxShadow: "0 0 40px rgba(139,92,246,0.15), 0 20px 60px rgba(0,0,0,0.6)", position: "relative"
-        }}>
+        {/* Card */}
+        <div style={{ background: "rgba(10,4,30,0.82)", border: "1px solid rgba(139,92,246,0.28)", borderRadius: "1.2rem", padding: "2rem 2.2rem 2.2rem", backdropFilter: "blur(20px)", boxShadow: "0 0 40px rgba(139,92,246,0.15), 0 20px 60px rgba(0,0,0,0.6)", position: "relative" }}>
           <div style={{ position: "absolute", top: 0, left: "8%", right: "8%", height: 2, background: "linear-gradient(90deg, transparent, #a855f7, #22d3ee, transparent)", borderRadius: 1 }} />
 
-          <h2 style={{ fontFamily: "'Orbitron', monospace", fontSize: "0.9rem", fontWeight: 700, letterSpacing: "0.14em", color: "rgba(220,200,255,0.92)", marginBottom: "0.35rem" }}>
-            INICIAR SESIÓN
-          </h2>
-          <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.6rem", color: "rgba(139,92,246,0.5)", letterSpacing: "0.1em", marginBottom: "1.6rem" }}>
-            ACCEDE A TU CUENTA STARMODS
-          </p>
+          {/* Toggle tabs */}
+          <div style={{ display: "flex", background: "rgba(139,92,246,0.08)", borderRadius: "0.65rem", padding: "0.25rem", marginBottom: "1.6rem", border: "1px solid rgba(139,92,246,0.15)" }}>
+            {(["login", "register"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => switchMode(m)}
+                style={{
+                  flex: 1, padding: "0.5rem", border: "none", borderRadius: "0.45rem", cursor: "pointer",
+                  fontFamily: "'Orbitron', monospace", fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.1em",
+                  transition: "all 0.22s",
+                  background: mode === m ? "linear-gradient(135deg, rgba(139,92,246,0.35), rgba(6,182,212,0.2))" : "transparent",
+                  color: mode === m ? "rgba(220,200,255,0.95)" : "rgba(139,92,246,0.45)",
+                  boxShadow: mode === m ? "0 0 12px rgba(139,92,246,0.2)" : "none",
+                }}
+              >
+                {m === "login" ? "INICIAR SESIÓN" : "REGISTRARSE"}
+              </button>
+            ))}
+          </div>
 
+          {/* Google button */}
           {HAS_GOOGLE && <GoogleSignInButton onError={setError} />}
-
           {HAS_GOOGLE && (
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.1rem" }}>
               <div style={{ flex: 1, height: 1, background: "rgba(139,92,246,0.18)" }} />
@@ -163,23 +205,87 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div style={{ marginBottom: "1rem" }}>
-              <label className="sm-label">CORREO ELECTRÓNICO</label>
-              <input className={`sm-input${error ? " error" : ""}`} type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="usuario@ejemplo.com" autoComplete="email" />
-            </div>
-            <div style={{ marginBottom: "1.25rem", position: "relative" }}>
-              <label className="sm-label">CONTRASEÑA</label>
-              <input className={`sm-input${error ? " error" : ""}`} type={showPass ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder="••••••••" autoComplete="current-password" style={{ paddingRight: "2.8rem" }} />
-              <button type="button" onClick={() => setShowPass(v => !v)} style={{ position: "absolute", right: "0.7rem", top: "calc(50% + 0.7rem)", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "1rem", color: "rgba(139,92,246,0.5)" }}>
-                {showPass ? "🙈" : "👁"}
+          {/* LOGIN FORM */}
+          {mode === "login" && (
+            <form onSubmit={handleLogin} noValidate>
+              <div style={{ marginBottom: "1rem" }}>
+                <label className="sm-label">CORREO ELECTRÓNICO</label>
+                <input className={`sm-input${error ? " error" : ""}`} type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="usuario@ejemplo.com" autoComplete="email" />
+              </div>
+              <div style={{ marginBottom: "0.5rem", position: "relative" }}>
+                <label className="sm-label">CONTRASEÑA</label>
+                <input className={`sm-input${error ? " error" : ""}`} type={showPass ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder="••••••••" autoComplete="current-password" style={{ paddingRight: "2.8rem" }} />
+                <button type="button" onClick={() => setShowPass(v => !v)} style={{ position: "absolute", right: "0.7rem", top: "calc(50% + 0.7rem)", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "1rem", color: "rgba(139,92,246,0.5)" }}>
+                  {showPass ? "🙈" : "👁"}
+                </button>
+              </div>
+              {error && (
+                <div style={{ marginBottom: "0.75rem" }}>
+                  <span className="sm-error-msg" style={{ display: "block" }}>⚠ {error}</span>
+                  {error.includes("registrarte") && (
+                    <button type="button" onClick={() => switchMode("register")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.6rem", color: "rgba(6,182,212,0.7)", letterSpacing: "0.08em", marginTop: "0.3rem", textDecoration: "underline" }}>
+                      Crear cuenta nueva →
+                    </button>
+                  )}
+                </div>
+              )}
+              <button type="submit" className="sm-btn" style={{ width: "100%", justifyContent: "center", fontSize: "0.72rem", paddingTop: "0.65rem", paddingBottom: "0.65rem", marginTop: "0.75rem" }} disabled={loading}>
+                {loading ? <><span className="sm-spinner" /> VERIFICANDO...</> : "INGRESAR AL SISTEMA"}
               </button>
-            </div>
-            {error && <span className="sm-error-msg" style={{ display: "block", marginBottom: "0.75rem" }}>⚠ {error}</span>}
-            <button type="submit" className="sm-btn" style={{ width: "100%", justifyContent: "center", fontSize: "0.72rem", paddingTop: "0.65rem", paddingBottom: "0.65rem" }} disabled={loading}>
-              {loading ? <><span className="sm-spinner" /> VERIFICANDO...</> : "INGRESAR AL SISTEMA"}
-            </button>
-          </form>
+              <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.58rem", color: "rgba(139,92,246,0.4)", letterSpacing: "0.08em" }}>¿No tienes cuenta?{" "}</span>
+                <button type="button" onClick={() => switchMode("register")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.58rem", color: "rgba(6,182,212,0.7)", letterSpacing: "0.08em", textDecoration: "underline" }}>
+                  Regístrate gratis
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* REGISTER FORM */}
+          {mode === "register" && (
+            <form onSubmit={handleRegister} noValidate>
+              <div style={{ marginBottom: "0.85rem" }}>
+                <label className="sm-label">NOMBRE COMPLETO</label>
+                <input className={`sm-input${error && !name.trim() ? " error" : ""}`} type="text" value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Tu nombre" autoComplete="name" maxLength={60} />
+              </div>
+              <div style={{ marginBottom: "0.85rem" }}>
+                <label className="sm-label">CORREO ELECTRÓNICO</label>
+                <input className={`sm-input${error && error.includes("correo") ? " error" : ""}`} type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="usuario@ejemplo.com" autoComplete="email" />
+              </div>
+              <div style={{ marginBottom: "0.85rem", position: "relative" }}>
+                <label className="sm-label">CONTRASEÑA</label>
+                <input className={`sm-input${error && error.includes("caracteres") ? " error" : ""}`} type={showPass ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder="Mínimo 6 caracteres" autoComplete="new-password" style={{ paddingRight: "2.8rem" }} />
+                <button type="button" onClick={() => setShowPass(v => !v)} style={{ position: "absolute", right: "0.7rem", top: "calc(50% + 0.7rem)", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "1rem", color: "rgba(139,92,246,0.5)" }}>
+                  {showPass ? "🙈" : "👁"}
+                </button>
+                {password && (
+                  <div style={{ marginTop: "0.35rem", display: "flex", gap: "0.25rem" }}>
+                    {[1, 2, 3].map(i => (
+                      <div key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: password.length >= i * 4 ? (i === 1 ? "#f87171" : i === 2 ? "#facc15" : "#4ade80") : "rgba(139,92,246,0.15)", transition: "background 0.3s" }} />
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div style={{ marginBottom: "0.5rem", position: "relative" }}>
+                <label className="sm-label">CONFIRMAR CONTRASEÑA</label>
+                <input className={`sm-input${error && error.includes("coinciden") ? " error" : ""}`} type={showConfirm ? "text" : "password"} value={confirm} onChange={e => { setConfirm(e.target.value); setError(""); }} placeholder="Repite tu contraseña" autoComplete="new-password" style={{ paddingRight: "2.8rem" }} />
+                <button type="button" onClick={() => setShowConfirm(v => !v)} style={{ position: "absolute", right: "0.7rem", top: "calc(50% + 0.7rem)", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: "1rem", color: "rgba(139,92,246,0.5)" }}>
+                  {showConfirm ? "🙈" : "👁"}
+                </button>
+              </div>
+              {error && <span className="sm-error-msg" style={{ display: "block", marginBottom: "0.5rem" }}>⚠ {error}</span>}
+              {success && <span className="sm-success-msg" style={{ display: "block", marginBottom: "0.5rem" }}>✓ {success}</span>}
+              <button type="submit" className="sm-btn" style={{ width: "100%", justifyContent: "center", fontSize: "0.72rem", paddingTop: "0.65rem", paddingBottom: "0.65rem", marginTop: "0.75rem" }} disabled={loading}>
+                {loading ? <><span className="sm-spinner" /> CREANDO CUENTA...</> : "CREAR CUENTA"}
+              </button>
+              <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.58rem", color: "rgba(139,92,246,0.4)", letterSpacing: "0.08em" }}>¿Ya tienes cuenta?{" "}</span>
+                <button type="button" onClick={() => switchMode("login")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.58rem", color: "rgba(6,182,212,0.7)", letterSpacing: "0.08em", textDecoration: "underline" }}>
+                  Iniciar sesión
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
         <div style={{ marginTop: "1.25rem", textAlign: "center", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.56rem", color: "rgba(139,92,246,0.35)", letterSpacing: "0.12em" }}>
