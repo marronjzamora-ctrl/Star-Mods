@@ -30,14 +30,14 @@
 /* ── SIDEBAR ── */
 .sm-sidebar {
   width: 240px; flex-shrink: 0;
-  background: rgba(8,3,25,0.85);
+  background: rgba(8,3,25,0.92);
   border-right: 1px solid rgba(139,92,246,0.22);
   backdrop-filter: blur(20px);
   display: flex; flex-direction: column;
   padding: 1.25rem 0;
-  transition: width 0.25s ease;
   box-shadow: 4px 0 24px rgba(139,92,246,0.08);
   position: relative; z-index: 20;
+  overflow: hidden;
 }
 .sm-sidebar-closed { width: 60px; }
 
@@ -45,7 +45,7 @@
   display: flex; align-items: center; gap: 0.6rem;
   padding: 0 1rem 1.25rem;
   border-bottom: 1px solid rgba(139,92,246,0.15);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.5rem; flex-shrink: 0;
 }
 .sm-logo-title {
   font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700;
@@ -96,7 +96,7 @@
   font-weight: 700; box-shadow: 0 0 6px rgba(234,179,8,0.2); white-space: nowrap; margin-left: auto;
 }
 
-.sm-nav { display: flex; flex-direction: column; gap: 0.12rem; padding: 0 0.6rem; flex: 1; }
+.sm-nav { display: flex; flex-direction: column; gap: 0.12rem; padding: 0 0.6rem; flex: 1; overflow-y: auto; }
 .sm-nav-item {
   display: flex; align-items: center; gap: 0.6rem;
   padding: 0.52rem 0.7rem; border-radius: 0.45rem; cursor: pointer;
@@ -113,6 +113,7 @@
 .sm-status-bar {
   display: flex; align-items: center; gap: 0.4rem; padding: 0.75rem 1rem;
   font-family: 'Share Tech Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em; color: rgba(6,182,212,0.38);
+  flex-shrink: 0;
 }
 .sm-status-dot {
   width: 5px; height: 5px; border-radius: 50%; background: #22c55e;
@@ -135,19 +136,19 @@
 .sm-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
 .sm-topbar {
-  height: 56px; border-bottom: 1px solid rgba(139,92,246,0.18);
+  height: 52px; border-bottom: 1px solid rgba(139,92,246,0.18);
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 1.5rem; background: rgba(8,3,25,0.65); backdrop-filter: blur(16px); flex-shrink: 0;
+  padding: 0 1.25rem; background: rgba(8,3,25,0.65); backdrop-filter: blur(16px); flex-shrink: 0;
 }
 .sm-topbar-title {
   font-family: 'Orbitron', monospace; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
   background: linear-gradient(90deg, #a855f7, #22d3ee);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
 }
-.sm-topbar-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.56rem; color: rgba(6,182,212,0.4); letter-spacing: 0.1em; margin-top: 0.1rem; }
+.sm-topbar-sub { font-family: 'Share Tech Mono', monospace; font-size: 0.52rem; color: rgba(6,182,212,0.4); letter-spacing: 0.08em; margin-top: 0.1rem; }
 .sm-topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
 
-.sm-content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+.sm-content { flex: 1; overflow-y: auto; padding: 1.25rem; }
 .sm-content::-webkit-scrollbar { width: 4px; }
 .sm-content::-webkit-scrollbar-track { background: transparent; }
 .sm-content::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.25); border-radius: 4px; }
@@ -236,7 +237,7 @@
   background: rgba(5,2,20,0.55); border: 1px solid rgba(139,92,246,0.22);
   border-radius: 0.45rem; padding: 0.52rem 0.75rem;
   font-family: 'Rajdhani', sans-serif; font-size: 0.92rem; font-weight: 500; color: rgba(220,200,255,0.92);
-  outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%; box-sizing: border-box;
 }
 .sm-input:focus { border-color: rgba(139,92,246,0.6); box-shadow: 0 0 0 2px rgba(139,92,246,0.12), 0 0 12px rgba(139,92,246,0.12); }
 .sm-input::placeholder { color: rgba(139,92,246,0.3); font-weight: 400; }
@@ -247,13 +248,13 @@
 
 /* ── TABLE ── */
 .sm-table { width: 100%; border-collapse: collapse; }
-.sm-table th { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.16em; color: rgba(139,92,246,0.65); text-transform: uppercase; text-align: left; padding: 0.6rem 0.85rem; border-bottom: 1px solid rgba(139,92,246,0.18); }
-.sm-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid rgba(139,92,246,0.08); font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; color: rgba(200,180,240,0.82); }
+.sm-table th { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.16em; color: rgba(139,92,246,0.65); text-transform: uppercase; text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(139,92,246,0.18); white-space: nowrap; }
+.sm-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(139,92,246,0.08); font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; color: rgba(200,180,240,0.82); }
 .sm-table tr:hover td { background: rgba(139,92,246,0.04); }
 
 /* ── MODAL ── */
-.sm-overlay { position: fixed; inset: 0; background: rgba(4,1,15,0.78); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.sm-modal { background: rgba(12,5,35,0.96); border: 1px solid rgba(139,92,246,0.35); border-radius: 1rem; padding: 2rem; width: 400px; max-width: 95vw; box-shadow: 0 0 40px rgba(139,92,246,0.2), 0 16px 48px rgba(0,0,0,0.6); position: relative; }
+.sm-overlay { position: fixed; inset: 0; background: rgba(4,1,15,0.78); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+.sm-modal { background: rgba(12,5,35,0.96); border: 1px solid rgba(139,92,246,0.35); border-radius: 1rem; padding: 1.75rem; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 40px rgba(139,92,246,0.2), 0 16px 48px rgba(0,0,0,0.6); position: relative; }
 .sm-modal-top { position: absolute; top: 0; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, #a855f7, #22d3ee, transparent); border-radius: 1px; }
 
 /* ── NEON DIVIDER ── */
@@ -274,6 +275,7 @@
   background: rgba(10,4,30,0.78); border: 1px solid rgba(139,92,246,0.2);
   border-radius: 0.85rem; overflow: hidden; backdrop-filter: blur(16px);
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s; cursor: pointer; position: relative;
+  display: flex; flex-direction: column;
 }
 .sm-product-card:hover { border-color: rgba(139,92,246,0.5); box-shadow: 0 0 24px rgba(139,92,246,0.18), 0 8px 32px rgba(0,0,0,0.4); transform: translateY(-2px); }
 
@@ -291,7 +293,58 @@
 .sm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .sm-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
 .sm-grid-1-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1rem; }
+.sm-grid-3-resp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.85rem; }
 
+/* ═══════════════════════════════
+   RESPONSIVE — TABLET (< 1024px)
+   ═══════════════════════════════ */
+@media (max-width: 1024px) {
+  .sm-grid-4 { grid-template-columns: repeat(2,1fr); }
+  .sm-grid-3 { grid-template-columns: repeat(2,1fr); }
+  .sm-grid-3-resp { grid-template-columns: 1fr 1fr; }
+  .sm-grid-2-1 { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════
+   RESPONSIVE — MOBILE (< 768px)
+   ═══════════════════════════════ */
 @media (max-width: 768px) {
-  .sm-grid-4,.sm-grid-3,.sm-grid-2,.sm-grid-2-1,.sm-grid-1-2 { grid-template-columns: 1fr; }
+  /* Content padding */
+  .sm-content { padding: 0.85rem; }
+
+  /* Topbar */
+  .sm-topbar { padding: 0 0.85rem; height: 48px; }
+  .sm-topbar-title { font-size: 0.65rem !important; }
+  .sm-topbar-sub { display: none; }
+
+  /* Grids → single column on mobile */
+  .sm-grid-4,
+  .sm-grid-3,
+  .sm-grid-2,
+  .sm-grid-2-1,
+  .sm-grid-1-2,
+  .sm-grid-3-resp { grid-template-columns: 1fr; }
+
+  /* Stat cards smaller */
+  .sm-stat { padding: 0.8rem 1rem; }
+  .sm-stat-value { font-size: 1.2rem; }
+
+  /* Table: allow scroll, smaller text */
+  .sm-table th,
+  .sm-table td { padding: 0.5rem 0.6rem; font-size: 0.78rem; }
+
+  /* Modal: full width on mobile */
+  .sm-modal { padding: 1.25rem; border-radius: 0.75rem; }
+
+  /* Section title smaller */
+  .sm-section-title { font-size: 0.72rem; }
+}
+
+/* ═══════════════════════════════
+   RESPONSIVE — SMALL (< 480px)
+   ═══════════════════════════════ */
+@media (max-width: 480px) {
+  .sm-content { padding: 0.65rem; }
+  .sm-topbar-title { font-size: 0.58rem !important; }
+  .sm-btn { font-size: 0.58rem; padding: 0.45rem 0.85rem; }
 }
