@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { Layout } from "@/components/Layout";
+import { useProducts, Product } from "@/lib/products";
 import "../starmods.css";
 
-const INITIAL_PRODUCTS = [
-  { id: 1, name: "GTA V Premium RP License", cat: "GTA V", price: 29.99, stock: 15, active: true, badge: "POPULAR" },
-  { id: 2, name: "FiveM Resource Pack", cat: "FiveM", price: 49.99, stock: 8, active: true, badge: "VIP" },
-  { id: 3, name: "RedM RP Complete Kit", cat: "RedM", price: 34.99, stock: 5, active: true, badge: "NUEVO" },
-  { id: 4, name: "ESX Framework Pro", cat: "ESX", price: 19.99, stock: 20, active: false, badge: "OFERTA" },
-  { id: 5, name: "QBCore Premium Bundle", cat: "QBCore", price: 44.99, stock: 3, active: true, badge: "ÉLITE" },
-  { id: 6, name: "Script Pack Vehiculos", cat: "Scripts", price: 14.99, stock: 30, active: true, badge: "TOP" },
+const CATS = ["GTA V", "FiveM", "RedM", "ESX", "QBCore", "Scripts", "Otro"];
+const ICONS = ["📦", "🎮", "🔧", "🌵", "⚙️", "👑", "🚗", "🚔", "💹", "🗺️", "🔑", "💎", "🛡️", "⚡", "🌟"];
+const BADGE_COLORS = [
+  { value: "cyan", label: "Cyan" },
+  { value: "purple", label: "Morado" },
+  { value: "pink", label: "Rosa" },
+  { value: "green", label: "Verde" },
+  { value: "gold", label: "Dorado" },
+  { value: "red", label: "Rojo" },
 ];
 
-const CATS = ["GTA V", "FiveM", "RedM", "ESX", "QBCore", "Scripts"];
-const EMPTY_FORM = { name: "", cat: "FiveM", price: "", stock: "", badge: "", active: true };
-
-type Product = typeof INITIAL_PRODUCTS[0];
-type FormType = { name: string; cat: string; price: string; stock: string; badge: string; active: boolean };
+const EMPTY_FORM = { name: "", cat: "FiveM", price: "", stock: "", badge: "", badgeColor: "cyan", icon: "📦", desc: "", active: true };
+type FormType = typeof EMPTY_FORM;
 
 function validate(f: FormType) {
   const errs: Record<string, string> = {};
@@ -27,7 +27,7 @@ function validate(f: FormType) {
 }
 
 export default function AdminProductosPage() {
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const { products, addProduct, updateProduct, deleteProduct, toggleActive } = useProducts();
   const [form, setForm] = useState<FormType>(EMPTY_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [editId, setEditId] = useState<number | null>(null);
@@ -40,7 +40,7 @@ export default function AdminProductosPage() {
 
   const openEdit = (p: Product) => {
     setEditId(p.id);
-    setForm({ name: p.name, cat: p.cat, price: String(p.price), stock: String(p.stock), badge: p.badge, active: p.active });
+    setForm({ name: p.name, cat: p.cat, price: String(p.price), stock: String(p.stock), badge: p.badge, badgeColor: p.badgeColor || "cyan", icon: p.icon || "📦", desc: p.desc || "", active: p.active });
     setErrors({});
     setSaved(false);
   };
@@ -51,17 +51,35 @@ export default function AdminProductosPage() {
     const errs = validate(form);
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     setSaving(true);
-    await new Promise(r => setTimeout(r, 700));
+    await new Promise(r => setTimeout(r, 500));
     setSaving(false);
-    const product: Product = { id: editId ?? Date.now(), name: form.name.trim(), cat: form.cat, price: parseFloat(form.price), stock: parseInt(form.stock), active: form.active, badge: form.badge.trim() || "NUEVO" };
-    setProducts(prev => editId ? prev.map(p => p.id === editId ? product : p) : [product, ...prev]);
+    const product: Omit<Product, "id"> = {
+      name: form.name.trim(),
+      cat: form.cat,
+      price: parseFloat(form.price),
+      stock: parseInt(form.stock),
+      active: form.active,
+      badge: form.badge.trim(),
+      badgeColor: form.badgeColor,
+      icon: form.icon,
+      desc: form.desc.trim(),
+    };
+    if (editId) {
+      updateProduct({ ...product, id: editId });
+    } else {
+      addProduct(product);
+    }
     setSaved(true);
     setTimeout(resetForm, 1200);
   };
 
-  const confirmDelete = (p: Product) => setDeleteModal(p);
-  const doDelete = () => { if (deleteModal) { setProducts(prev => prev.filter(p => p.id !== deleteModal.id)); setDeleteModal(null); if (editId === deleteModal.id) resetForm(); } };
-  const toggleActive = (id: number) => setProducts(prev => prev.map(p => p.id === id ? { ...p, active: !p.active } : p));
+  const doDelete = () => {
+    if (deleteModal) {
+      deleteProduct(deleteModal.id);
+      setDeleteModal(null);
+      if (editId === deleteModal.id) resetForm();
+    }
+  };
 
   return (
     <Layout title="ADMIN — PRODUCTOS">
@@ -82,7 +100,7 @@ export default function AdminProductosPage() {
               <tbody>
                 {filtered.map(p => (
                   <tr key={p.id} style={{ background: editId === p.id ? "rgba(139,92,246,0.06)" : undefined }}>
-                    <td style={{ fontWeight: 600, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</td>
+                    <td style={{ fontWeight: 600, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.icon} {p.name}</td>
                     <td><span className="sm-badge sm-badge-cyan">{p.cat}</span></td>
                     <td style={{ fontFamily: "'Orbitron', monospace", fontSize: "0.82rem", color: "#a855f7" }}>${p.price.toFixed(2)}</td>
                     <td style={{ fontFamily: "'Orbitron', monospace", fontSize: "0.82rem", color: p.stock <= 3 ? "#f87171" : "#4ade80" }}>{p.stock}</td>
@@ -94,12 +112,16 @@ export default function AdminProductosPage() {
                     <td>
                       <div style={{ display: "flex", gap: "0.35rem" }}>
                         <button className="sm-btn-ghost" onClick={() => openEdit(p)} style={{ padding: "0.22rem 0.6rem", fontSize: "0.72rem" }}>✏️</button>
-                        <button className="sm-btn-danger" onClick={() => confirmDelete(p)} style={{ padding: "0.22rem 0.6rem", fontSize: "0.72rem" }}>🗑</button>
+                        <button className="sm-btn-danger" onClick={() => setDeleteModal(p)} style={{ padding: "0.22rem 0.6rem", fontSize: "0.72rem" }}>🗑</button>
                       </div>
                     </td>
                   </tr>
                 ))}
-                {filtered.length === 0 && <tr><td colSpan={6} style={{ textAlign: "center", padding: "1.5rem", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.62rem", color: "rgba(139,92,246,0.3)", letterSpacing: "0.12em" }}>SIN RESULTADOS</td></tr>}
+                {filtered.length === 0 && (
+                  <tr><td colSpan={6} style={{ textAlign: "center", padding: "2rem", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.62rem", color: "rgba(139,92,246,0.3)", letterSpacing: "0.12em" }}>
+                    {products.length === 0 ? "NO HAY PRODUCTOS — CREA EL PRIMERO" : "SIN RESULTADOS"}
+                  </td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -114,6 +136,10 @@ export default function AdminProductosPage() {
               <label className="sm-label">NOMBRE DEL PRODUCTO</label>
               <input className={`sm-input${errors.name ? " error" : ""}`} value={form.name} onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: "" })); }} placeholder="Nombre del producto" />
               {errors.name && <span className="sm-error-msg">⚠ {errors.name}</span>}
+            </div>
+            <div>
+              <label className="sm-label">DESCRIPCIÓN</label>
+              <textarea className="sm-input" value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Descripción del producto..." rows={2} style={{ resize: "vertical", minHeight: 56 }} />
             </div>
             <div>
               <label className="sm-label">CATEGORÍA</label>
@@ -133,22 +159,31 @@ export default function AdminProductosPage() {
                 {errors.stock && <span className="sm-error-msg">⚠ {errors.stock}</span>}
               </div>
             </div>
+            <div className="sm-grid-2">
+              <div>
+                <label className="sm-label">ETIQUETA (BADGE)</label>
+                <input className="sm-input" value={form.badge} onChange={e => setForm(f => ({ ...f, badge: e.target.value }))} placeholder="POPULAR, VIP..." maxLength={12} />
+              </div>
+              <div>
+                <label className="sm-label">COLOR BADGE</label>
+                <select className="sm-input" value={form.badgeColor} onChange={e => setForm(f => ({ ...f, badgeColor: e.target.value }))}>
+                  {BADGE_COLORS.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
+                </select>
+              </div>
+            </div>
             <div>
-              <label className="sm-label">BADGE ETIQUETA</label>
-              <input className="sm-input" value={form.badge} onChange={e => setForm(f => ({ ...f, badge: e.target.value }))} placeholder="POPULAR, VIP, NUEVO..." maxLength={12} />
+              <label className="sm-label">ÍCONO</label>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                {ICONS.map(ic => (
+                  <button key={ic} type="button" onClick={() => setForm(f => ({ ...f, icon: ic }))} style={{ fontSize: "1.2rem", padding: "0.3rem", borderRadius: "0.35rem", border: form.icon === ic ? "2px solid #a855f7" : "2px solid transparent", background: form.icon === ic ? "rgba(139,92,246,0.15)" : "transparent", cursor: "pointer", transition: "all 0.15s" }}>
+                    {ic}
+                  </button>
+                ))}
+              </div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
               <input type="checkbox" checked={form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} id="active-chk" style={{ accentColor: "#a855f7", width: 15, height: 15 }} />
-              <label htmlFor="active-chk" style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: "0.88rem", color: "rgba(180,160,220,0.8)", cursor: "pointer" }}>Producto publicado</label>
-            </div>
-            {/* Security indicators */}
-            <div style={{ background: "rgba(6,182,212,0.06)", border: "1px solid rgba(6,182,212,0.15)", borderRadius: "0.5rem", padding: "0.65rem 0.85rem" }}>
-              <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.56rem", color: "rgba(6,182,212,0.5)", letterSpacing: "0.1em", marginBottom: "0.4rem" }}>VALIDACIONES DE SEGURIDAD</div>
-              <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
-                <span className="sm-badge sm-badge-green">✓ Anti-inyección</span>
-                <span className="sm-badge sm-badge-cyan">✓ Backend validation</span>
-                <span className="sm-badge sm-badge-purple">✓ XSS sanitized</span>
-              </div>
+              <label htmlFor="active-chk" style={{ fontFamily: "'Rajdhani', sans-serif", fontSize: "0.88rem", color: "rgba(180,160,220,0.8)", cursor: "pointer" }}>Producto publicado (visible en tienda)</label>
             </div>
             {saved && <span className="sm-success-msg" style={{ fontSize: "0.7rem" }}>✓ Producto guardado correctamente</span>}
             <div style={{ display: "flex", gap: "0.6rem" }}>
@@ -161,7 +196,6 @@ export default function AdminProductosPage() {
         </div>
       </div>
 
-      {/* Delete modal */}
       {deleteModal && (
         <div className="sm-overlay" onClick={() => setDeleteModal(null)}>
           <div className="sm-modal" onClick={e => e.stopPropagation()}>

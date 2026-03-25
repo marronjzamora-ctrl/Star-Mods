@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
+import { useGoogleLogin } from "@react-oauth/google";
 import "../starmods.css";
 
 function StarCanvas() {
@@ -35,6 +36,53 @@ function StarCanvas() {
   return <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }} />;
 }
 
+function GoogleSignInButton({ onError }: { onError: (msg: string) => void }) {
+  const { loginWithGoogle } = useAuth();
+  const [, navigate] = useLocation();
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+        });
+        const profile = await res.json();
+        loginWithGoogle({ name: profile.name, email: profile.email, picture: profile.picture });
+        navigate("/dashboard");
+      } catch {
+        onError("Error al obtener información de Google. Intenta nuevamente.");
+      }
+    },
+    onError: () => onError("Error al iniciar sesión con Google. Intenta nuevamente."),
+  });
+
+  return (
+    <button
+      type="button"
+      onClick={() => googleLogin()}
+      style={{
+        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem",
+        background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.15)",
+        borderRadius: "0.55rem", padding: "0.65rem 1rem", cursor: "pointer",
+        fontFamily: "'Rajdhani', sans-serif", fontSize: "0.82rem", fontWeight: 600,
+        color: "rgba(220,200,255,0.9)", letterSpacing: "0.06em", marginBottom: "1.1rem",
+        transition: "all 0.2s"
+      }}
+    >
+      <svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.6 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.5 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.4 19 12 24 12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.5 6.5 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.5 0 10.4-2 14.1-5.4l-6.5-5.5C29.5 34.9 26.9 36 24 36c-5.2 0-9.6-3.4-11.3-8H6.4C9.7 35.6 16.3 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.9 2.4-2.5 4.5-4.6 6l6.5 5.5C42 36.6 44 30.8 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+      </svg>
+      CONTINUAR CON GOOGLE
+    </button>
+  );
+}
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const HAS_GOOGLE = !!GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== "not-configured";
+
 export default function LoginPage() {
   const { login } = useAuth();
   const [, navigate] = useLocation();
@@ -65,13 +113,9 @@ export default function LoginPage() {
       <StarCanvas />
       <div style={{ position: "fixed", width: 600, height: 600, borderRadius: "50%", background: "radial-gradient(circle, #7c3aed, transparent)", top: "10%", left: "-10%", filter: "blur(120px)", opacity: 0.22, pointerEvents: "none", zIndex: 1 }} />
       <div style={{ position: "fixed", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, #06b6d4, transparent)", bottom: "5%", right: "-5%", filter: "blur(100px)", opacity: 0.2, pointerEvents: "none", zIndex: 1 }} />
-      <div style={{
-        position: "fixed", inset: 0, pointerEvents: "none", zIndex: 2,
-        backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)"
-      }} />
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 2, backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)" }} />
 
       <div style={{ position: "relative", zIndex: 10, width: "100%", maxWidth: 420, padding: "0 1rem" }}>
-        {/* Logo */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "0.7rem" }}>
             <svg width="44" height="44" viewBox="0 0 42 42" fill="none">
@@ -95,7 +139,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Card */}
         <div style={{
           background: "rgba(10,4,30,0.82)", border: "1px solid rgba(139,92,246,0.28)",
           borderRadius: "1.2rem", padding: "2.2rem", backdropFilter: "blur(20px)",
@@ -110,10 +153,20 @@ export default function LoginPage() {
             ACCEDE A TU CUENTA STARMODS
           </p>
 
+          {HAS_GOOGLE && <GoogleSignInButton onError={setError} />}
+
+          {HAS_GOOGLE && (
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.1rem" }}>
+              <div style={{ flex: 1, height: 1, background: "rgba(139,92,246,0.18)" }} />
+              <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.55rem", color: "rgba(139,92,246,0.4)", letterSpacing: "0.12em" }}>O CON EMAIL</span>
+              <div style={{ flex: 1, height: 1, background: "rgba(139,92,246,0.18)" }} />
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} noValidate>
             <div style={{ marginBottom: "1rem" }}>
               <label className="sm-label">CORREO ELECTRÓNICO</label>
-              <input className={`sm-input${error ? " error" : ""}`} type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="usuario@starmods.io" autoComplete="email" />
+              <input className={`sm-input${error ? " error" : ""}`} type="email" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="usuario@ejemplo.com" autoComplete="email" />
             </div>
             <div style={{ marginBottom: "1.25rem", position: "relative" }}>
               <label className="sm-label">CONTRASEÑA</label>
@@ -127,37 +180,8 @@ export default function LoginPage() {
               {loading ? <><span className="sm-spinner" /> VERIFICANDO...</> : "INGRESAR AL SISTEMA"}
             </button>
           </form>
-
-          {/* Social divider */}
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", margin: "1.3rem 0" }}>
-            <div style={{ flex: 1, height: 1, background: "rgba(139,92,246,0.18)" }} />
-            <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.55rem", color: "rgba(139,92,246,0.4)", letterSpacing: "0.12em" }}>O ACCEDE CON</span>
-            <div style={{ flex: 1, height: 1, background: "rgba(139,92,246,0.18)" }} />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem" }}>
-            {[
-              { label: "Discord", bg: "rgba(88,101,242,0.12)", border: "rgba(88,101,242,0.3)", icon: "🎮" },
-              { label: "Steam", bg: "rgba(6,182,212,0.1)", border: "rgba(6,182,212,0.25)", icon: "🕹️" },
-              { label: "Google", bg: "rgba(234,179,8,0.1)", border: "rgba(234,179,8,0.2)", icon: "🌐" },
-            ].map(s => (
-              <button key={s.label} type="button" style={{ background: s.bg, border: `1px solid ${s.border}`, borderRadius: "0.45rem", padding: "0.55rem", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25rem", transition: "all 0.2s" }}
-                onClick={() => setError("Autenticación social no disponible en demo.")}>
-                <span style={{ fontSize: "1.1rem" }}>{s.icon}</span>
-                <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.5rem", color: "rgba(180,160,220,0.55)", letterSpacing: "0.1em" }}>{s.label.toUpperCase()}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Demo hint */}
-        <div style={{ marginTop: "1rem", background: "rgba(6,182,212,0.07)", border: "1px solid rgba(6,182,212,0.18)", borderRadius: "0.65rem", padding: "0.7rem 1rem", textAlign: "center" }}>
-          <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: "0.58rem", color: "rgba(6,182,212,0.55)", letterSpacing: "0.08em", margin: 0 }}>
-            Demo: <strong style={{ color: "rgba(6,182,212,0.8)" }}>operador@starmods.io</strong> / <strong style={{ color: "rgba(6,182,212,0.8)" }}>123456</strong>
-            &nbsp;·&nbsp; Admin: <strong style={{ color: "rgba(236,72,153,0.8)" }}>admin@starmods.io</strong> / <strong style={{ color: "rgba(236,72,153,0.8)" }}>admin123</strong>
-          </p>
-        </div>
-
-        {/* Status bar */}
         <div style={{ marginTop: "1.25rem", textAlign: "center", fontFamily: "'Share Tech Mono', monospace", fontSize: "0.56rem", color: "rgba(139,92,246,0.35)", letterSpacing: "0.12em" }}>
           AES-256 ENCRYPTED · TLS 1.3 · GDPR COMPLIANT · © {year} STARMODS
         </div>

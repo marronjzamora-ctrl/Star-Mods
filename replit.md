@@ -68,13 +68,20 @@ StarMods — Premium Cyberpunk-styled digital license sales platform. Built with
 - `/admin/productos` — Admin CRUD for products with security validation badges
 - `/admin/tutoriales` — Admin CRUD for tutorials with YouTube URL regex validation
 
-**Auth**: Demo auth context. Users: `operador@starmods.io` / `123456` (VIP user), `admin@starmods.io` / `admin123` (admin).
+**Auth**: Session-based auth context with sessionStorage persistence. Admin login via email/password (configurable via `VITE_ADMIN_EMAIL` / `VITE_ADMIN_PASSWORD` env vars, defaults to `admin@starmods.io` / `admin123`). Regular users log in via Google OAuth (`VITE_GOOGLE_CLIENT_ID` env var required). Google button only renders when client ID is configured.
+
+**Products**: Stored in `localStorage` via `ProductsProvider`. Admin can create/edit/delete products through `/admin/productos`. Products persist across browser sessions. Empty by default — admin adds their own.
+
+**Vercel deployment**: `vercel.json` configured with SPA rewrites. `vite.config.ts` supports both Replit (PORT/BASE_PATH env vars) and Vercel (defaults to port 3000 / base "/"). `.env.example` documents required env vars.
 
 **Key files**:
-- `src/lib/auth.tsx` — Auth context + demo users
+- `src/lib/auth.tsx` — Auth context with Google OAuth and sessionStorage persistence
+- `src/lib/products.tsx` — Shared product store with localStorage persistence
 - `src/starmods.css` — Complete design system (glass cards, badges, buttons, tables, modals)
 - `src/components/Layout.tsx` — Sidebar nav + topbar shell
 - `src/components/StarField.tsx` — Canvas star particle animation
+- `vercel.json` — SPA routing config for Vercel
+- `.env.example` — Required env vars template
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 
